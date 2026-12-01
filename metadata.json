@@ -1,0 +1,6 @@
+{
+  "name": "ElectroFluid CAD Pro",
+  "description": "CAD 2D vetorial e simulação multifísica em tempo real para Elétrica (IEC 60617), Pneumática/Hidráulica (ISO 1219) e CLP Ladder (IEC 61131-3).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

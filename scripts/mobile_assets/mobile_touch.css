@@ -1,0 +1,1018 @@
+/* ============================================================================
+   ElectroFluid CAD Pro Mobile — Touch & Responsive Mobile/Tablet Layer
+   100% compatível com Modo Escuro e Modo Claro, Retrato e Paisagem
+   ============================================================================ */
+
+:root {
+  --mob-dock-h: 58px;
+  --mob-topbar-h: 48px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html,
+body {
+  height: 100dvh;
+  width: 100vw;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell {
+  height: 100dvh;
+  width: 100vw;
+  position: relative;
+}
+
+/* Bloqueia scroll/zoom do navegador dentro do canvas CAD SVG */
+.canvas-viewport,
+.cad-svg {
+  touch-action: none !important;
+}
+
+/* Áreas de toque ampliadas para bornes e fios */
+.cad-port-hit {
+  r: 18px;
+}
+
+.cad-wire-hit {
+  stroke-width: 24px;
+}
+
+/* ==================== TOPBAR MOBILE COMPACTA ==================== */
+.topbar {
+  height: calc(var(--mob-topbar-h) + var(--safe-top));
+  padding-top: var(--safe-top);
+  padding-left: 8px;
+  padding-right: 8px;
+  gap: 6px;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  z-index: 40;
+}
+
+.mobile-menu-trigger {
+  min-width: 44px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 13px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mobile-menu-trigger:active,
+.mobile-menu-trigger.active {
+  background: var(--accent-cyan-dim);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.topbar-brand {
+  gap: 6px;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-name {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-std {
+  display: none;
+}
+
+.sim-controls {
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.sim-btn {
+  min-width: 40px;
+  min-height: 38px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.sim-btn span {
+  font-size: 11px;
+}
+
+.topbar-right {
+  margin-left: 0;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.theme-switcher {
+  padding: 2px;
+  border-radius: 8px;
+}
+
+.theme-opt {
+  min-height: 34px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.status-badge {
+  min-height: 34px;
+  padding: 0 8px;
+  font-size: 11px;
+  gap: 5px;
+}
+
+/* Elementos desktop que vão para o Menu / Dock em telas mobile */
+@media (max-width: 1024px), (pointer: coarse) {
+  .topbar-menus,
+  .topbar-divider,
+  #toolbar-cad-desktop,
+  #btn-open-ladder,
+  #btn-open-bom,
+  #btn-open-titleblock,
+  .speed-control,
+  #sim-step span,
+  #sim-status-text,
+  #bottom-area .statusbar {
+    display: none !important;
+  }
+
+  #sim-play span,
+  #sim-stop span {
+    display: none;
+  }
+
+  #sim-play,
+  #sim-pause,
+  #sim-step,
+  #sim-stop {
+    min-width: 40px;
+    padding: 0 9px;
+  }
+
+  .theme-opt span {
+    display: none;
+  }
+
+  .theme-opt {
+    min-width: 34px;
+    padding: 0 7px;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar-brand {
+    display: none !important;
+  }
+
+  .topbar {
+    padding-left: 6px;
+    padding-right: 6px;
+    gap: 4px;
+  }
+
+  .mobile-menu-trigger {
+    padding: 0 8px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+
+  #sim-play,
+  #sim-pause,
+  #sim-step,
+  #sim-stop {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0 7px;
+  }
+
+  .theme-opt {
+    min-width: 30px;
+    min-height: 32px;
+    padding: 0 5px;
+  }
+
+  .status-badge {
+    min-height: 32px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+}
+
+/* ==================== WORKSPACE CENTRAL & DRAWERS ==================== */
+.workspace-main {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-center {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+
+/* Backdrop dos Drawers Laterais */
+.mobile-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.58);
+  z-index: 48;
+  backdrop-filter: blur(2px);
+}
+
+/* Painéis Biblioteca e Inspetor como Drawers Deslizantes sobre a Prancha */
+.side-panel.left-panel,
+.side-panel.right-panel {
+  position: fixed;
+  top: calc(var(--mob-topbar-h) + var(--safe-top));
+  bottom: calc(var(--mob-dock-h) + var(--safe-bottom));
+  width: min(88vw, 370px);
+  z-index: 52;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.side-panel.left-panel {
+  left: 0;
+  border-right: 1px solid var(--border-strong);
+}
+
+.side-panel.right-panel {
+  right: 0;
+  border-left: 1px solid var(--border-strong);
+}
+
+.panel-header {
+  min-height: 48px;
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+.panel-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.panel-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+}
+
+.panel-collapse-btn {
+  min-width: 44px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Abas laterais bem visíveis para reabrir Biblioteca e Inspetor */
+.panel-reopen-tab {
+  position: fixed;
+  top: calc(var(--mob-topbar-h) + var(--safe-top) + 8px);
+  z-index: 35;
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  width: auto !important;
+  height: 36px !important;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 11.5px;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.panel-reopen-tab .reopen-label,
+.panel-reopen-tab span {
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  transform: none !important;
+  letter-spacing: 0.02em !important;
+}
+
+.panel-reopen-left {
+  left: 8px;
+}
+
+.panel-reopen-right {
+  right: 8px;
+}
+
+/* Biblioteca Touch: todos os itens acessíveis com rolagem confortável */
+.lib-search-box {
+  padding: 10px;
+}
+
+.lib-search-box input {
+  min-height: 42px;
+  font-size: 14px;
+  padding: 8px 12px;
+  width: 100%;
+}
+
+.lib-categories {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 6px 10px 24px;
+}
+
+.lib-group-header {
+  min-height: 44px;
+  font-size: 13px;
+  padding: 8px 10px;
+}
+
+.lib-group-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px 2px 12px;
+}
+
+.lib-item {
+  min-height: 90px;
+  padding: 8px 6px;
+  border-radius: 8px;
+  touch-action: manipulation;
+}
+
+.lib-item-thumb {
+  width: 58px;
+  height: 48px;
+}
+
+.lib-item-name {
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.lib-hint {
+  font-size: 11px;
+  padding: 8px 12px;
+}
+
+/* Inspetor Touch */
+.inspector-body {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: 24px;
+}
+
+.insp-field input,
+.insp-field select {
+  min-height: 40px;
+  font-size: 14px;
+  padding: 6px 10px;
+}
+
+.insp-btn {
+  min-height: 42px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.insp-checkbox-row {
+  min-height: 44px;
+  padding: 6px 4px;
+}
+
+.insp-checkbox-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+
+/* Controles Mobile de Posição (Nudge 20px + X/Y) no Inspetor e Flutuante */
+.mobile-nudge-card {
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 8px;
+}
+
+.mobile-nudge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  max-width: 196px;
+  margin: 6px auto 0;
+}
+
+.mobile-nudge-btn {
+  min-height: 42px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.mobile-nudge-btn:active {
+  background: var(--accent-cyan-dim);
+  border-color: var(--accent-cyan);
+}
+
+/* ==================== CONTROLES FLUTUANTES NA PRANCHA ==================== */
+.mobile-floating-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 36;
+  max-width: calc(100vw - 16px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.mobile-float-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  padding: 0 6px;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-float-btn {
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.mobile-float-btn.primary {
+  background: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  color: #09131c;
+}
+
+.mobile-float-btn.active {
+  background: var(--accent-green-dim);
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+}
+
+.mobile-float-btn.danger {
+  background: var(--accent-red-dim);
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+}
+
+/* Slider flutuante para Potenciômetro na prancha */
+.mobile-pot-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+}
+
+.mobile-pot-slider-wrap input[type="range"] {
+  width: 125px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.mobile-pot-val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  min-width: 72px;
+  text-align: center;
+}
+
+/* Botões flutuantes de Zoom + / - / Fit no canto inferior direito */
+.mobile-zoom-fab {
+  position: absolute;
+  right: 10px;
+  bottom: 114px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mobile-zoom-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  touch-action: manipulation;
+}
+
+.mobile-zoom-btn.fit {
+  font-size: 11px;
+}
+
+/* ==================== DOCK INFERIOR PARA POLEGARES ==================== */
+.mobile-bottom-dock {
+  height: calc(var(--mob-dock-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border-strong);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  padding-right: 6px;
+  z-index: 45;
+  flex-shrink: 0;
+}
+
+.mobile-dock-btn {
+  position: relative;
+  min-height: 46px;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 8px;
+  padding: 4px 2px;
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.mobile-dock-btn svg {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.mobile-dock-btn span {
+  pointer-events: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-dock-btn.active {
+  background: var(--accent-cyan-dim);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.mobile-dock-badge {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-green);
+}
+
+/* ==================== MENUS POPOVER / BANDEJAS MOBILE ==================== */
+.mobile-popover-sheet {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--mob-dock-h) + var(--safe-bottom) + 8px);
+  z-index: 54;
+  max-height: min(68dvh, 460px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.5);
+}
+
+.mobile-action-menu {
+  position: fixed;
+  top: calc(var(--mob-topbar-h) + var(--safe-top) + 6px);
+  left: 8px;
+  right: 8px;
+  max-width: 440px;
+  max-height: calc(100dvh - var(--mob-topbar-h) - var(--mob-dock-h) - 24px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  z-index: 56;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+.mobile-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mobile-menu-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.mobile-menu-section {
+  margin-bottom: 12px;
+}
+
+.mobile-menu-section-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.mobile-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mobile-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mobile-menu-btn {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  justify-content: flex-start;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.mobile-menu-btn.active {
+  background: var(--accent-cyan-dim);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.mobile-menu-btn.danger {
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--accent-red);
+}
+
+.mobile-example-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border-subtle);
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.mobile-example-btn small {
+  color: var(--accent-cyan);
+  font-weight: 700;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
+/* Gaveta inferior Trajeto-Passo / ERC no mobile */
+.bottom-area {
+  flex-shrink: 0;
+}
+
+.bottom-drawer:not(.collapsed) {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--mob-dock-h) + var(--safe-bottom));
+  height: min(52dvh, 360px);
+  z-index: 49;
+  background: var(--bg-panel);
+  border-top: 2px solid var(--accent-cyan);
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.48);
+}
+
+.bottom-drawer.collapsed {
+  display: none !important;
+}
+
+.drawer-tab,
+.mini-btn {
+  min-height: 36px;
+  padding: 4px 10px;
+}
+
+/* ==================== MODAIS & LADDER TOUCH ==================== */
+.modal-backdrop {
+  padding: 8px;
+  z-index: 70;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 960px;
+  max-height: 92dvh;
+  border-radius: 12px;
+}
+
+.modal-close {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 22px;
+}
+
+.ladder-toolbar {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+.ladder-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+
+.ladder-toolbar-actions button {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 12px;
+  flex: 1 1 auto;
+}
+
+.ladder-legend {
+  font-size: 11px;
+  width: 100%;
+}
+
+.ladder-io-bar {
+  padding: 8px 10px;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.io-bit-btn {
+  min-height: 38px;
+  min-width: 46px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.ladder-rungs-container {
+  -webkit-overflow-scrolling: touch;
+  overflow: auto;
+}
+
+.ldr-rung-btn {
+  min-height: 36px;
+  padding: 4px 10px;
+}
+
+/* Popover Ladder centralizado no mobile */
+@media (max-width: 900px), (pointer: coarse) {
+  .ladder-inline-popover {
+    position: fixed !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(92vw, 370px) !important;
+    max-height: 82dvh !important;
+    overflow-y: auto !important;
+    z-index: 95 !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7) !important;
+  }
+
+  .ladder-pop-pill {
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .ladder-inline-popover input {
+    min-height: 42px;
+    font-size: 15px;
+  }
+
+  .ladder-pop-actions .mini-btn {
+    min-height: 42px;
+    flex: 1 1 42%;
+  }
+}
+
+/* ==================== PAISAGEM MOBILE (Ex: 844x390) ==================== */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --mob-topbar-h: 40px;
+    --mob-dock-h: 46px;
+  }
+
+  .topbar-brand .brand-name {
+    display: none;
+  }
+
+  .mobile-dock-btn {
+    min-height: 38px;
+    flex-direction: row;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .mobile-dock-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .mobile-zoom-fab {
+    flex-direction: row;
+    bottom: 10px;
+    right: 10px;
+  }
+
+  .mobile-zoom-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .mobile-floating-bar {
+    bottom: 8px;
+    padding: 4px 6px;
+  }
+
+  .mobile-float-btn {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .panel-reopen-tab {
+    min-height: 34px;
+    height: 34px !important;
+    top: calc(var(--mob-topbar-h) + var(--safe-top) + 6px);
+  }
+
+  .ladder-inline-popover {
+    max-height: 92dvh !important;
+    padding: 8px 10px !important;
+  }
+
+  .ladder-inline-popover .ladder-pop-section {
+    margin-bottom: 6px !important;
+  }
+
+  .ladder-inline-popover .ladder-pop-pill {
+    min-height: 32px !important;
+    padding: 3px 8px !important;
+    font-size: 11px !important;
+  }
+
+  .ladder-inline-popover input {
+    min-height: 34px !important;
+    font-size: 13px !important;
+  }
+
+  .ladder-inline-popover .ladder-pop-actions .mini-btn {
+    min-height: 34px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* ==================== MODO CLARO — GARANTIA DE CONTRASTE MOBILE ==================== */
+[data-theme="light"] .mobile-menu-trigger,
+[data-theme="light"] .mobile-dock-btn,
+[data-theme="light"] .mobile-float-btn,
+[data-theme="light"] .mobile-zoom-btn,
+[data-theme="light"] .mobile-menu-btn,
+[data-theme="light"] .mobile-example-btn,
+[data-theme="light"] .mobile-nudge-btn,
+[data-theme="light"] .panel-reopen-tab,
+[data-theme="light"] .panel-collapse-btn {
+  color: #0f172a;
+}
+
+[data-theme="light"] .mobile-menu-trigger,
+[data-theme="light"] .mobile-float-btn,
+[data-theme="light"] .mobile-zoom-btn,
+[data-theme="light"] .mobile-menu-btn,
+[data-theme="light"] .mobile-nudge-btn,
+[data-theme="light"] .panel-reopen-tab,
+[data-theme="light"] .panel-collapse-btn {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+[data-theme="light"] .mobile-menu-trigger.active,
+[data-theme="light"] .mobile-dock-btn.active,
+[data-theme="light"] .mobile-menu-btn.active {
+  background: rgba(2, 132, 199, 0.14);
+  border-color: #0284c7;
+  color: #0369a1;
+}
+
+[data-theme="light"] .mobile-float-btn.primary {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+[data-theme="light"] .mobile-float-btn.active {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+[data-theme="light"] .mobile-float-btn.danger,
+[data-theme="light"] .mobile-menu-btn.danger {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+
+[data-theme="light"] .mobile-bottom-dock,
+[data-theme="light"] .mobile-popover-sheet,
+[data-theme="light"] .mobile-action-menu,
+[data-theme="light"] .mobile-floating-bar,
+[data-theme="light"] .mobile-nudge-card {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+[data-theme="light"] .mobile-drawer-backdrop {
+  background: rgba(15, 23, 42, 0.42);
+}
+
+[data-theme="light"] .mobile-pot-val {
+  color: #0369a1;
+}

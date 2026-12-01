@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ElectroFluid CAD Pro — CAD 2D &amp; Simulador Multifísico</title>
+    <meta
+      name="description"
+      content="CAD 2D vetorial e simulação multifísica em tempo real para Elétrica (IEC 60617), Pneumática/Hidráulica (ISO 1219) e CLP Ladder (IEC 61131-3)."
+    />
+    <meta property="og:title" content="ElectroFluid CAD Pro" />
+    <meta
+      property="og:description"
+      content="CAD 2D vetorial e simulação multifísica em tempo real para Elétrica, Pneumática, Hidráulica e CLP Ladder."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="src/01_styles.css" />
+  </head>
+  <body data-status="stopped">
+    <div id="startup-error-banner" class="startup-error-banner" hidden role="alert">
+      <div>
+        <strong id="startup-error-title">Erro de inicialização do ElectroFluid CAD Pro:</strong>
+        <span id="startup-error-message"></span>
+      </div>
+      <button type="button" id="startup-error-close" aria-label="Fechar aviso">×</button>
+    </div>
+    <div id="app-shell" class="app-shell">
+      <!-- ==================== 1. TOPBAR ==================== -->
+      <header id="topbar" class="topbar" role="banner">
+        <div class="topbar-brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="M6 12h4l2-5 3 10 2-5h2" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div class="brand-text">
+            <span class="brand-name">ElectroFluid CAD Pro</span>
+            <span class="brand-std">IEC 60617 • ISO 1219 • ABNT</span>
+          </div>
+        </div>
+
+        <!-- Menus Dropdown: Arquivo / Editar / Exemplos -->
+        <nav class="topbar-menus" aria-label="Menu principal">
+          <div class="dropdown" data-dropdown="file">
+            <button type="button" class="menu-trigger" aria-haspopup="true" aria-expanded="false">
+              Arquivo <span class="caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <button type="button" id="btn-new" class="dropdown-item" role="menuitem">
+                <span>Novo Projeto</span><kbd>Ctrl+N</kbd>
+              </button>
+              <button type="button" id="btn-open" class="dropdown-item" role="menuitem">
+                <span>Abrir .efcad...</span><kbd>Ctrl+O</kbd>
+              </button>
+              <button type="button" id="btn-save" class="dropdown-item" role="menuitem">
+                <span>Salvar .efcad</span><kbd>Ctrl+S</kbd>
+              </button>
+              <div class="dropdown-sep" role="separator"></div>
+              <button type="button" id="btn-export-pdf" class="dropdown-item" role="menuitem">
+                <span>Exportar PDF (Imprimir)</span><kbd>Ctrl+P</kbd>
+              </button>
+              <button type="button" id="btn-export-svg" class="dropdown-item" role="menuitem">
+                <span>Exportar SVG Vetorial</span>
+              </button>
+              <button type="button" id="btn-export-png" class="dropdown-item" role="menuitem">
+                <span>Exportar PNG (2x)</span>
+              </button>
+              <button type="button" id="btn-export-bom" class="dropdown-item" role="menuitem">
+                <span>Exportar BOM (.csv)</span>
+              </button>
+            </div>
+            <input type="file" id="file-open-input" accept=".efcad,.json" hidden />
+          </div>
+
+          <div class="dropdown" data-dropdown="edit">
+            <button type="button" class="menu-trigger" aria-haspopup="true" aria-expanded="false">
+              Editar <span class="caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <button type="button" id="btn-undo" class="dropdown-item" role="menuitem">
+                <span>Desfazer</span><kbd>Ctrl+Z</kbd>
+              </button>
+              <button type="button" id="btn-redo" class="dropdown-item" role="menuitem">
+                <span>Refazer</span><kbd>Ctrl+Y</kbd>
+              </button>
+              <div class="dropdown-sep" role="separator"></div>
+              <button type="button" id="btn-rotate" class="dropdown-item" role="menuitem">
+                <span>Rotacionar 90°</span><kbd>R</kbd>
+              </button>
+              <button type="button" id="btn-flip" class="dropdown-item" role="menuitem">
+                <span>Espelhar Horizontal</span><kbd>F</kbd>
+              </button>
+              <button type="button" id="btn-duplicate" class="dropdown-item" role="menuitem">
+                <span>Duplicar</span><kbd>Ctrl+D</kbd>
+              </button>
+              <button type="button" id="btn-delete" class="dropdown-item" role="menuitem">
+                <span>Excluir Seleção</span><kbd>Del</kbd>
+              </button>
+              <div class="dropdown-sep" role="separator"></div>
+              <button type="button" id="btn-run-erc" class="dropdown-item" role="menuitem">
+                <span>Validar ERC do Projeto</span><kbd>F8</kbd>
+              </button>
+            </div>
+          </div>
+
+          <div class="dropdown" data-dropdown="examples">
+            <button type="button" class="menu-trigger" aria-haspopup="true" aria-expanded="false">
+              Exemplos <span class="caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-wide" id="examples-menu" role="menu">
+              <button type="button" class="dropdown-item" data-example="ex1_direct_start" role="menuitem">
+                <span>1. Partida Direta com Selo</span><small>Elétrica</small>
+              </button>
+              <button type="button" class="dropdown-item" data-example="ex2_reversing" role="menuitem">
+                <span>2. Partida com Reversão e Intertravamento</span><small>Elétrica</small>
+              </button>
+              <button type="button" class="dropdown-item" data-example="ex3_star_delta" role="menuitem">
+                <span>3. Partida Estrela-Triângulo Temporizada</span><small>Elétrica</small>
+              </button>
+              <button type="button" class="dropdown-item" data-example="ex4_pneumatic_auto" role="menuitem">
+                <span>4. Ciclo Pneumático Automático A+ A-</span><small>Pneumática</small>
+              </button>
+              <button type="button" class="dropdown-item" data-example="ex5_electropneumatic_seq" role="menuitem">
+                <span>5. Sequência Eletropneumática A+ B+ A- B-</span><small>Eletropneumática</small>
+              </button>
+              <button type="button" class="dropdown-item" data-example="ex6_plc_ladder" role="menuitem">
+                <span>6. Automação com CLP e Ladder</span><small>Misto</small>
+              </button>
+              <button type="button" class="dropdown-item" data-example="ex7_weg_vfd" role="menuitem">
+                <span>7. Inversor WEG CFW300 + Potenciômetro + Motor 3~</span><small>Elétrica</small>
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <div class="topbar-divider" aria-hidden="true"></div>
+
+        <!-- Ferramentas CAD -->
+        <div class="toolbar-group" role="toolbar" aria-label="Ferramentas CAD">
+          <button type="button" id="tool-select" class="tool-btn active" data-tool="select" title="Selecionar (V)" aria-pressed="true">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <path d="M4 3l12 7-5 1.6L9 17z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+            <span>Sel.</span>
+          </button>
+          <button type="button" id="tool-wire-electric" class="tool-btn" data-tool="wire_electric" title="Fio Elétrico (W)" aria-pressed="false">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <path d="M3 15h6V5h8" fill="none" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="3" cy="15" r="2" fill="#ef4444" />
+              <circle cx="17" cy="5" r="2" fill="#ef4444" />
+            </svg>
+            <span>Fio</span>
+          </button>
+          <button type="button" id="tool-wire-pneumatic" class="tool-btn" data-tool="wire_pneumatic" title="Tubo Pneumático (P)" aria-pressed="false">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <path d="M3 15h6V5h8" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="3" cy="15" r="2" fill="#38bdf8" />
+              <circle cx="17" cy="5" r="2" fill="#38bdf8" />
+            </svg>
+            <span>Tubo</span>
+          </button>
+          <button type="button" id="tool-wire-hydraulic" class="tool-btn" data-tool="wire_hydraulic" title="Mangueira Hidráulica (H)" aria-pressed="false">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <path d="M3 15h6V5h8" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="3" cy="15" r="2" fill="#f59e0b" />
+              <circle cx="17" cy="5" r="2" fill="#f59e0b" />
+            </svg>
+            <span>Hidr.</span>
+          </button>
+          <button type="button" id="tool-text" class="tool-btn" data-tool="text" title="Texto Técnico (T)" aria-pressed="false">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <path d="M4 5h12M10 5v11M7 16h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <span>Texto</span>
+          </button>
+          <button type="button" id="tool-pan" class="tool-btn" data-tool="pan" title="Mover Prancha (Espaço)" aria-pressed="false">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <path d="M10 2v16M2 10h16M10 2l-2 2M10 2l2 2M10 18l-2-2M10 18l2-2M2 10l2-2M2 10l2 2M18 10l-2-2M18 10l-2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <span>Pan</span>
+          </button>
+        </div>
+
+        <div class="topbar-divider" aria-hidden="true"></div>
+
+        <!-- Controles de Simulação e Modais -->
+        <div class="toolbar-group sim-controls" role="toolbar" aria-label="Controles de Simulação">
+          <button type="button" id="sim-play" class="sim-btn sim-play" title="Iniciar Simulação (F5)" aria-label="Iniciar Simulação">
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z" fill="currentColor" /></svg>
+            <span>Play</span>
+          </button>
+          <button type="button" id="sim-pause" class="sim-btn" title="Pausar Simulação" aria-label="Pausar Simulação" disabled>
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor" /></svg>
+          </button>
+          <button type="button" id="sim-step" class="sim-btn" title="Avançar +20ms (Step)" aria-label="Avançar um passo">
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 3l6 5-6 5zM10.5 3h2.5v10h-2.5z" fill="currentColor" /></svg>
+            <span>+20ms</span>
+          </button>
+          <button type="button" id="sim-stop" class="sim-btn sim-stop" title="Parar e Resetar Simulação (Esc)" aria-label="Parar Simulação" disabled>
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="currentColor" /></svg>
+            <span>Stop</span>
+          </button>
+
+          <label class="speed-control" title="Velocidade da Simulação">
+            <span class="sr-only">Velocidade</span>
+            <select id="sim-speed" aria-label="Velocidade da Simulação">
+              <option value="0.25">0.25x</option>
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option>
+              <option value="2">2x</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="topbar-right">
+          <div class="theme-switcher" role="group" aria-label="Tema da interface">
+            <button
+              type="button"
+              id="btn-theme-dark"
+              class="theme-opt active"
+              data-theme-choice="dark"
+              aria-pressed="true"
+              title="Ativar Modo Escuro"
+            >
+              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                <path d="M11.8 10.6A5.2 5.2 0 0 1 5.4 4.2a5.2 5.2 0 1 0 6.4 6.4z" fill="currentColor" />
+              </svg>
+              <span>Escuro</span>
+            </button>
+            <button
+              type="button"
+              id="btn-theme-light"
+              class="theme-opt"
+              data-theme-choice="light"
+              aria-pressed="false"
+              title="Ativar Modo Claro"
+            >
+              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                <circle cx="8" cy="8" r="3" fill="currentColor" />
+                <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <span>Claro</span>
+            </button>
+          </div>
+          <button type="button" id="btn-open-ladder" class="action-btn" title="Abrir Editor Ladder CLP">
+            Ladder CLP
+          </button>
+          <button type="button" id="btn-open-bom" class="action-btn" title="Lista de Materiais (BOM)">
+            BOM
+          </button>
+          <button type="button" id="btn-open-titleblock" class="action-btn" title="Editar Carimbo Técnico">
+            Carimbo
+          </button>
+
+          <div id="sim-status-badge" class="status-badge status-stopped" data-status="stopped" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="sim-status-text">Parado</span>
+            <span id="sim-time-display" class="sim-time">0.00s</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================== CORPO PRINCIPAL (3 COLUNAS) ==================== -->
+      <div class="workspace-main">
+        <!-- 2. PAINEL ESQUERDO: BIBLIOTECA -->
+        <button
+          type="button"
+          id="btn-reopen-left"
+          class="panel-reopen-tab panel-reopen-left"
+          hidden
+          title="Reabrir Biblioteca de Componentes"
+          aria-label="Reabrir Biblioteca"
+        >
+          <span class="reopen-arrow" aria-hidden="true">»</span>
+          <span class="reopen-label">Biblioteca</span>
+        </button>
+
+        <aside id="left-panel" class="side-panel left-panel" aria-label="Biblioteca de Componentes">
+          <div class="panel-header">
+            <h2>Biblioteca</h2>
+            <div class="panel-header-actions">
+              <span class="panel-badge">IEC / ISO</span>
+              <button type="button" id="btn-collapse-left" class="panel-collapse-btn" title="Minimizar Biblioteca" aria-label="Minimizar Biblioteca">«</button>
+            </div>
+          </div>
+          <div class="lib-search-box">
+            <input
+              type="search"
+              id="lib-search"
+              placeholder="Buscar símbolo (ex: contator, 5/2, CLP)..."
+              aria-label="Buscar componente na biblioteca"
+              autocomplete="off"
+            />
+          </div>
+          <div id="lib-categories" class="lib-categories">
+            <!-- Populado dinamicamente por src/06_templates_ui.js -->
+          </div>
+          <div class="lib-hint">
+            Clique ou arraste um símbolo para a prancha. Em simulação, clique nos componentes para atuar.
+          </div>
+        </aside>
+
+        <!-- 3. CENTRO: CANVAS CAD SVG -->
+        <main id="workspace-center" class="workspace-center" aria-label="Área de Desenho CAD">
+          <div id="sim-alert-banner" class="sim-alert-banner" hidden role="alert">
+            <strong id="sim-alert-title">CURTO-CIRCUITO DETECTADO</strong>
+            <span id="sim-alert-message"></span>
+          </div>
+
+          <div id="canvas-viewport" class="canvas-viewport" data-testid="cad-viewport">
+            <svg
+              id="cad-svg"
+              class="cad-svg"
+              xmlns="http://www.w3.org/2000/svg"
+              data-testid="cad-svg"
+              aria-label="Prancha de Desenho Técnico Vetorial"
+            >
+              <defs id="cad-defs">
+                <pattern id="cad-grid-pattern" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <circle class="grid-dot" cx="0" cy="0" r="0.9" fill="#334155" />
+                </pattern>
+                <pattern id="cad-grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
+                  <rect width="100" height="100" fill="url(#cad-grid-pattern)" />
+                  <path class="grid-major-line" d="M 100 0 L 0 0 0 100" fill="none" stroke="#1e293b" stroke-width="0.8" />
+                </pattern>
+                <filter id="glow-energized" filterUnits="userSpaceOnUse" x="-4000" y="-4000" width="12000" height="12000">
+                  <feGaussianBlur stdDeviation="1.8" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <g id="cad-world">
+                <g id="layer-sheet"></g>
+                <g id="layer-wires"></g>
+                <g id="layer-junctions"></g>
+                <g id="layer-components"></g>
+                <g id="layer-texts"></g>
+                <g id="layer-overlay"></g>
+              </g>
+            </svg>
+          </div>
+
+          <div id="cad-tooltip" class="cad-tooltip" hidden role="tooltip"></div>
+        </main>
+
+        <!-- 4. PAINEL DIREITO: INSPETOR CONTEXTUAL -->
+        <aside id="right-panel" class="side-panel right-panel" aria-label="Inspetor de Propriedades">
+          <div class="panel-header">
+            <div>
+              <h2 id="inspector-title">Folha Ativa</h2>
+              <div id="inspector-subtitle" class="inspector-subtitle">Propriedades da prancha</div>
+            </div>
+            <button type="button" id="btn-collapse-right" class="panel-collapse-btn" title="Minimizar Inspetor" aria-label="Minimizar Inspetor">»</button>
+          </div>
+          <div id="inspector-body" class="inspector-body">
+            <!-- Populado dinamicamente por src/06_templates_ui.js -->
+          </div>
+        </aside>
+
+        <button
+          type="button"
+          id="btn-reopen-right"
+          class="panel-reopen-tab panel-reopen-right"
+          hidden
+          title="Reabrir Inspetor de Propriedades"
+          aria-label="Reabrir Inspetor"
+        >
+          <span class="reopen-arrow" aria-hidden="true">«</span>
+          <span class="reopen-label">Inspetor</span>
+        </button>
+      </div>
+
+      <!-- ==================== 5. RODAPÉ: GAVETA + FOLHAS/STATUS ==================== -->
+      <footer id="bottom-area" class="bottom-area">
+        <section id="bottom-drawer" class="bottom-drawer collapsed" aria-label="Análise e Diagnóstico">
+          <div id="drawer-header" class="drawer-header">
+            <div class="drawer-tabs" role="tablist">
+              <button
+                type="button"
+                id="tab-btn-trajeto"
+                class="drawer-tab active"
+                role="tab"
+                aria-selected="true"
+                data-drawer-tab="trajeto"
+              >
+                Diagrama Trajeto-Passo
+              </button>
+              <button
+                type="button"
+                id="tab-btn-erc"
+                class="drawer-tab"
+                role="tab"
+                aria-selected="false"
+                data-drawer-tab="erc"
+              >
+                Console ERC <span id="erc-badge" class="count-pill">0</span>
+              </button>
+            </div>
+            <div class="drawer-actions">
+              <button type="button" id="btn-clear-trajeto" class="mini-btn" title="Limpar histórico Trajeto-Passo">
+                Limpar Gráfico
+              </button>
+              <button
+                type="button"
+                id="btn-toggle-drawer"
+                class="mini-btn"
+                aria-expanded="false"
+                title="Expandir ou recolher gaveta inferior"
+              >
+                ▲ Expandir
+              </button>
+            </div>
+          </div>
+
+          <div class="drawer-content">
+            <div id="drawer-pane-trajeto" class="drawer-pane active" role="tabpanel">
+              <div id="step-chart-container" class="step-chart-container">
+                <div class="empty-state">Inicie a simulação para registrar o deslocamento dos atuadores (0–100%).</div>
+              </div>
+            </div>
+            <div id="drawer-pane-erc" class="drawer-pane" role="tabpanel" hidden>
+              <div class="erc-toolbar">
+                <button type="button" id="btn-erc-recheck" class="mini-btn">Executar Verificação ERC</button>
+                <span id="erc-summary" class="erc-summary">Nenhuma verificação executada.</span>
+              </div>
+              <ul id="erc-list" class="erc-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <div id="statusbar" class="statusbar">
+          <div class="sheet-bar" role="navigation" aria-label="Folhas do projeto">
+            <div id="sheet-tabs" class="sheet-tabs"></div>
+            <button type="button" id="btn-add-sheet" class="sheet-add-btn" title="Adicionar nova folha">+ Folha</button>
+          </div>
+
+          <div class="status-metrics">
+            <span id="status-tool" class="status-chip">Ferramenta: Selecionar</span>
+            <span id="status-coords" class="status-chip mono">X: 0  Y: 0</span>
+            <span id="status-zoom" class="status-chip mono">100%</span>
+            <button type="button" id="btn-fit" class="status-btn" title="Ajustar prancha na tela (F9)">Fit</button>
+            <button type="button" id="btn-toggle-snap" class="status-btn active" aria-pressed="true" title="Snap na grade 20px (G)">
+              Snap: ON
+            </button>
+            <button type="button" id="btn-toggle-grid" class="status-btn active" aria-pressed="true" title="Exibir grade">
+              Grade: ON
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ==================== MODAL 1: EDITOR LADDER CLP ==================== -->
+    <div id="modal-ladder" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-ladder-title">
+      <div class="modal-dialog modal-xl" id="ladder-modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h3 id="modal-ladder-title">Editor CLP Ladder (IEC 61131-3)</h3>
+            <p class="modal-subtitle">Diagrama em escada padrão industrial — clique em símbolos, endereços ou bits IN/OUT para editar e testar em tempo real</p>
+          </div>
+          <button type="button" class="modal-close" data-close-modal="modal-ladder" aria-label="Fechar Editor Ladder">×</button>
+        </div>
+
+        <div class="ladder-toolbar">
+          <div class="ladder-toolbar-actions">
+            <button type="button" id="btn-ladder-add-rung" class="primary-btn">+ Novo Degrau</button>
+            <button type="button" id="btn-ladder-add-seal" class="secondary-btn" title="Inserir degrau padrão com selo em paralelo (OR)">+ Degrau c/ Selo</button>
+            <button type="button" id="btn-ladder-sim-play" class="secondary-btn" title="Iniciar simulação CLP em tempo real">▶ Simular</button>
+            <button type="button" id="btn-ladder-sim-stop" class="secondary-btn" title="Parar simulação CLP" disabled>■ Parar</button>
+          </div>
+          <span class="ladder-legend">
+            <strong>Clique</strong> no símbolo/TAG para editar &nbsp;•&nbsp;
+            <strong>Duplo clique</strong> alterna NA/NF &nbsp;•&nbsp;
+            <strong>IN / OUT / M</strong> clicáveis para teste
+          </span>
+        </div>
+
+        <div id="ladder-io-bar" class="ladder-io-bar">
+          <!-- LEDs clicáveis ao vivo de IN (I0), OUT (Q0) e MEM (M0) -->
+        </div>
+
+        <div id="ladder-rungs-container" class="ladder-rungs-container">
+          <!-- Diagrama Ladder SVG renderizado por src/06_templates_ui.js -->
+        </div>
+
+        <div id="ladder-inline-popover" class="ladder-inline-popover" hidden role="dialog" aria-label="Edição rápida Ladder"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="secondary-btn" data-close-modal="modal-ladder">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 2: LISTA DE MATERIAIS (BOM) ==================== -->
+    <div id="modal-bom" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-bom-title">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-header">
+          <div>
+            <h3 id="modal-bom-title">Lista de Materiais (BOM — Bill of Materials)</h3>
+            <p id="bom-summary" class="modal-subtitle">Agrupamento automático de componentes em todas as folhas</p>
+          </div>
+          <button type="button" class="modal-close" data-close-modal="modal-bom" aria-label="Fechar BOM">×</button>
+        </div>
+
+        <div class="modal-body-scroll">
+          <table id="bom-table" class="bom-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>TAGs</th>
+                <th>Componente</th>
+                <th>Norma</th>
+                <th>Disciplina</th>
+                <th>Qtd</th>
+                <th>Especificação Técnica</th>
+              </tr>
+            </thead>
+            <tbody id="bom-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-bom-export-csv" class="primary-btn">Exportar BOM (.csv)</button>
+          <button type="button" class="secondary-btn" data-close-modal="modal-bom">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 3: CARIMBO TÉCNICO ==================== -->
+    <div id="modal-titleblock" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-titleblock-title">
+      <div class="modal-dialog modal-md">
+        <div class="modal-header">
+          <div>
+            <h3 id="modal-titleblock-title">Carimbo Técnico e Formato da Prancha (ABNT NBR 10582)</h3>
+            <p class="modal-subtitle">Os metadados abaixo são refletidos automaticamente no carimbo de todas as folhas</p>
+          </div>
+          <button type="button" class="modal-close" data-close-modal="modal-titleblock" aria-label="Fechar Carimbo">×</button>
+        </div>
+
+        <form id="form-titleblock" class="titleblock-form">
+          <div class="form-grid">
+            <label class="form-field form-field-full">
+              <span>Título do Projeto</span>
+              <input type="text" id="tb-title" name="title" required />
+            </label>
+            <label class="form-field form-field-full">
+              <span>Instituição / Empresa</span>
+              <input type="text" id="tb-institution" name="institution" placeholder="Ex: SENAI Automação Industrial" />
+            </label>
+            <label class="form-field">
+              <span>Projetista / Autor</span>
+              <input type="text" id="tb-author" name="author" />
+            </label>
+            <label class="form-field">
+              <span>Revisor / Responsável</span>
+              <input type="text" id="tb-reviewer" name="reviewer" />
+            </label>
+            <label class="form-field">
+              <span>Data</span>
+              <input type="date" id="tb-date" name="date" />
+            </label>
+            <label class="form-field">
+              <span>Revisão</span>
+              <input type="text" id="tb-revision" name="revision" placeholder="Rev. 01" />
+            </label>
+            <label class="form-field">
+              <span>Escala</span>
+              <input type="text" id="tb-scale" name="scale" placeholder="S/E" />
+            </label>
+            <label class="form-field">
+              <span>Formato da Prancha</span>
+              <select id="tb-paperSize" name="paperSize">
+                <option value="A4">A4 Paisagem (1120 × 790)</option>
+                <option value="A3">A3 Paisagem (1580 × 1120)</option>
+              </select>
+            </label>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" id="btn-save-titleblock" class="primary-btn">Aplicar ao Projeto</button>
+            <button type="button" class="secondary-btn" data-close-modal="modal-titleblock">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Container invisível em tela usado apenas para impressão vetorial multipágina -->
+    <div id="print-sheets-container" class="print-sheets-container" aria-hidden="true"></div>
+
+    <!-- ==================== SCRIPTS ORDENADOS DO SISTEMA ==================== -->
+    <script src="src/02_symbols_electrical.js"></script>
+    <script src="src/03_symbols_fluid_plc.js"></script>
+    <script src="src/04_cad_engine.js"></script>
+    <script src="src/05_sim_engine.js"></script>
+    <script src="src/06_templates_ui.js"></script>
+  </body>
+</html>
